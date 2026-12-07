@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/meal.dart';
 import '../services/meal_api.dart';
+import '../services/favorites_storage.dart';
 
 class MealDetailScreen extends StatefulWidget {
   final String mealId;
@@ -14,13 +15,55 @@ class MealDetailScreen extends StatefulWidget {
 
 class _MealDetailScreenState extends State<MealDetailScreen> {
   final MealApi api = MealApi();
+  final FavoritesStorage storage = FavoritesStorage();
 
   late Future<Meal> mealDetails;
+
+  bool isFavorite = false;
+  bool isSaving = false;
 
   @override
   void initState() {
     super.initState();
     mealDetails = api.fetchMealDetails(widget.mealId);
+    checkFavorite();
+  }
+
+  Future<void> checkFavorite() async {
+    final favorites = await storage.getFavorites();
+
+    if (!mounted) return;
+
+    setState(() {
+      isFavorite = favorites.any((meal) => meal.id == widget.mealId);
+    });
+  }
+
+  Future<void> toggleFavorite(Meal meal) async {
+    setState(() {
+      isSaving = true;
+    });
+
+    if (isFavorite) {
+      await storage.removeFavorite(meal.id);
+    } else {
+      await storage.saveFavorite(meal);
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      isFavorite = !isFavorite;
+      isSaving = false;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isFavorite ? 'Added to favorites!' : 'Removed from favorites!',
+        ),
+      ),
+    );
   }
 
   @override
@@ -41,7 +84,6 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text('Could not load recipe details.'),
-                  const SizedBox(height: 10),
                   ElevatedButton(
                     onPressed: () {
                       setState(() {
@@ -62,7 +104,6 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Recipe image
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: Image.network(
@@ -81,7 +122,6 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
 
                 const SizedBox(height: 16),
 
-                // Recipe name
                 Text(
                   meal.name,
                   style: const TextStyle(
@@ -92,13 +132,27 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
 
                 const SizedBox(height: 8),
 
-                // Category and area
                 Text('Category: ${meal.category}'),
                 Text('Area: ${meal.area}'),
 
+                const SizedBox(height: 12),
+
+                // Favorite button
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: isSaving ? null : () => toggleFavorite(meal),
+                    icon: Icon(
+                      isFavorite ? Icons.favorite : Icons.favorite_border,
+                    ),
+                    label: Text(
+                      isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
+                    ),
+                  ),
+                ),
+
                 const SizedBox(height: 20),
 
-                // Ingredients
                 const Text(
                   'Ingredients',
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
@@ -115,7 +169,6 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
 
                 const SizedBox(height: 20),
 
-                // Instructions
                 const Text(
                   'Instructions',
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
