@@ -55,7 +55,6 @@ class MealApi {
   }
 
   // Search meals by name
-
   Future<List<Meal>> searchMeals(String name) async {
     final url = Uri.parse(
       '$baseUrl/search.php?s=${Uri.encodeQueryComponent(name.trim())}',
@@ -96,6 +95,26 @@ class MealApi {
       return Meal.fromJson(meals[0]);
     } else {
       throw Exception('Failed to load meal details');
+    }
+  }
+
+  // Get a random recipe
+  Future<Meal> fetchRandomMeal() async {
+    final url = Uri.parse('$baseUrl/random.php');
+
+    final response = await http.get(url);
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      final meals = data['meals'];
+
+      if (meals == null || meals.isEmpty) {
+        throw Exception('No random recipe found');
+      }
+
+      return Meal.fromJson(meals[0]);
+    } else {
+      throw Exception('Failed to load random recipe');
     }
   }
 }
