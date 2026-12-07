@@ -26,6 +26,7 @@ class RecipeExplorerApp extends StatelessWidget {
           centerTitle: true,
         ),
       ),
+
       home: const MainNavigationScreen(),
     );
   }
@@ -40,17 +41,20 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int selectedIndex = 0;
-
-  final List<Widget> screens = [
-    const HomeScreen(),
-    const SearchScreen(),
-    const FavoritesScreen(),
-  ];
+  int favoritesRefreshKey = 0;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: selectedIndex, children: screens),
+      body: IndexedStack(
+        index: selectedIndex,
+        children: [
+          const HomeScreen(),
+          const SearchScreen(),
+
+          FavoritesScreen(key: ValueKey(favoritesRefreshKey)),
+        ],
+      ),
 
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
@@ -58,6 +62,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         onDestinationSelected: (index) {
           setState(() {
             selectedIndex = index;
+
+            if (index == 2) {
+              favoritesRefreshKey++;
+            }
           });
         },
 
