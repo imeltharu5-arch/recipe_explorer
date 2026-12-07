@@ -55,21 +55,26 @@ class MealApi {
   }
 
   // Search meals by name
+
   Future<List<Meal>> searchMeals(String name) async {
     final url = Uri.parse(
-      '$baseUrl/search.php?s=${Uri.encodeQueryComponent(name)}',
+      '$baseUrl/search.php?s=${Uri.encodeQueryComponent(name.trim())}',
     );
 
-    final response = await http.get(url);
+    try {
+      final response = await http.get(url);
 
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
 
-      final List meals = data['meals'] ?? [];
+        final List meals = data['meals'] ?? [];
 
-      return meals.map((json) => Meal.fromJson(json)).toList();
-    } else {
-      throw Exception('Failed to search meals');
+        return meals.map((json) => Meal.fromJson(json)).toList();
+      } else {
+        throw Exception('Failed to search recipes');
+      }
+    } catch (error) {
+      throw Exception('Search failed: $error');
     }
   }
 
