@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/category.dart';
 import '../services/meal_api.dart';
+import 'meal_list_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -29,10 +30,12 @@ class _HomeScreenState extends State<HomeScreen> {
       body: FutureBuilder<List<Category>>(
         future: categories,
         builder: (context, snapshot) {
+          // Loading
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
 
+          // Error
           if (snapshot.hasError) {
             return Center(
               child: Column(
@@ -55,6 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           final categoryList = snapshot.data ?? [];
 
+          // Display categories
           return GridView.builder(
             padding: const EdgeInsets.all(12),
             itemCount: categoryList.length,
@@ -69,29 +73,42 @@ class _HomeScreenState extends State<HomeScreen> {
 
               return Card(
                 clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: Image.network(
-                        category.image,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return const Icon(Icons.restaurant, size: 50);
-                        },
+                child: InkWell(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            MealListScreen(category: category.name),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: Text(
-                        category.name,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                    );
+                  },
+
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Image.network(
+                          category.image,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const Icon(Icons.restaurant, size: 50);
+                          },
                         ),
                       ),
-                    ),
-                  ],
+
+                      Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Text(
+                          category.name,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
