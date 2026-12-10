@@ -38,7 +38,7 @@ A Flutter mobile application that helps users discover, search, and save food re
 
 This project uses [TheMealDB API](https://www.themealdb.com/api.php) to retrieve recipe information.
 
-API base URL:
+**API base URL:**
 
 `https://www.themealdb.com/api/json/v1/1`
 
@@ -65,7 +65,14 @@ assets/
 └── profile.jpg
 
 test/
-└── widget_test.dart
+├── widget_test.dart
+└── meal_test.dart
+
+screenshots/
+├── Homepage.png
+├── recipe1.png
+├── recipe2.png
+└── favorites.png
 ```
 
 ## Requirements
@@ -104,13 +111,21 @@ flutter run
 
 ## Screenshots
 
-Add screenshots of the following screens:
+### 1. Home Screen
 
-1. Home Screen
-2. Recipe Details Screen
-3. Favorites Screen
+<img src="screenshots/Homepage.png" alt="Recipe Explorer Home Screen" width="100%">
 
-Save the screenshots in a folder named `screenshots/` and add them to this section.
+### 2. Recipe Details
+
+<img src="screenshots/recipe1.png" alt="Recipe Details Screen" width="100%">
+
+### 3. More Recipe Details
+
+<img src="screenshots/recipe2.png" alt="More Recipe Details" width="100%">
+
+### 4. Favorites Screen
+
+<img src="screenshots/favorites.png" alt="Favorites Screen" width="100%">
 
 ## Testing
 
@@ -123,6 +138,7 @@ Save the screenshots in a folder named `screenshots/` and add them to this secti
 - Tested the About Me screen.
 - Tested pull-to-refresh.
 - Widget test for the Recipe Explorer home screen.
+- Meal model tests for recipe information and missing fields.
 
 ## Bonus Features
 
@@ -133,7 +149,7 @@ Save the screenshots in a folder named `screenshots/` and add them to this secti
 
 ## GitHub Repository
 
-https://github.com/imeltharu5-arch/recipe_explorer
+[Recipe Explorer on GitHub](https://github.com/imeltharu5-arch/recipe_explorer)
 
 ---
 
